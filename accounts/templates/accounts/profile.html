@@ -87,6 +87,20 @@
             ویرایش پروفایل
         </a>
 
+        {% if request.user.is_staff %}
+            <a href="{% url 'dashboard:dashboard_home' %}" class="sidebar-link">
+                داشبورد مدیریت
+            </a>
+        {% endif %}
+
+        <a href="{% url 'dashboard:book_sample' %}" class="sidebar-link">
+            {% if request.user.is_staff %}
+                فهرست کتاب‌ها
+            {% else %}
+                فهرست کتاب‌ها و خرید
+            {% endif %}
+        </a>
+
         <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
 
