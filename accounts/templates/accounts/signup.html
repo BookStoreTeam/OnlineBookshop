@@ -1,0 +1,54 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ثبت‌نام | فروشگاه کتاب</title>
+
+    <link rel="stylesheet" href="{% static 'accounts/css/auth.css' %}">
+</head>
+
+<body>
+
+<main class="auth-container">
+
+    <h1>ثبت نام</h1>
+
+    <p class="auth-description">
+        برای ساخت حساب کاربری، اطلاعات خود را وارد کنید.
+    </p>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="message">
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <form method="post" class="auth-form">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="auth-button">
+            ایجاد حساب کاربری
+        </button>
+
+    </form>
+
+    <div class="auth-footer">
+        قبلاً ثبت‌نام کرده‌اید؟
+        <a href="{% url 'login' %}">وارد شوید</a>
+    </div>
+
+</main>
+
+</body>
+
+</html>
