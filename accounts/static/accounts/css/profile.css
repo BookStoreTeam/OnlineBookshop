@@ -1,8 +1,5 @@
-/* General styles */
-* {
-    font-family: "B Nazanin", Tahoma, sans-serif;
-}
 
+/* General styles */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -15,8 +12,16 @@ body {
     color: #44352b;
 }
 
-/* Header */
+/* Make all form elements use the same font */
+button,
+input,
+textarea,
+select,
+a {
+    font-family: inherit;
+}
 
+/* Header */
 .dashboard-header {
     height: 70px;
     background-color: #6b4f3b;
@@ -37,14 +42,12 @@ body {
 }
 
 /* Main layout */
-
 .dashboard-layout {
     display: flex;
     min-height: calc(100vh - 70px);
 }
 
 /* Sidebar */
-
 .sidebar {
     width: 250px;
     background-color: #e9dfd2;
@@ -67,7 +70,6 @@ body {
     background: transparent;
     color: #44352b;
     text-align: right;
-    font-family: inherit;
     font-size: 14px;
     cursor: pointer;
     transition: 0.2s;
@@ -80,7 +82,6 @@ body {
 }
 
 /* Main content */
-
 .dashboard-content {
     flex: 1;
     padding: 40px;
@@ -105,7 +106,6 @@ body {
 }
 
 /* Profile card */
-
 .profile-card {
     background-color: white;
     padding: 25px;
@@ -120,140 +120,7 @@ body {
     border-bottom: 1px solid #eee7df;
 }
 
-/* Responsive */
-
-@media (max-width: 700px) {
-    .dashboard-layout {
-        flex-direction: column;
-    }
-
-    .sidebar {
-        width: 100%;
-        padding: 15px;
-    }
-
-    .sidebar h3 {
-        margin-bottom: 10px;
-    }
-
-    .sidebar button {
-        display: inline-block;
-        width: auto;
-        margin: 4px;
-    }
-
-    .dashboard-content {
-        padding: 22px;
-    }
-}
-
-.form-group {
-    margin-bottom: 20px;
-}
-
-.form-group label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: bold;
-}
-
-.form-group input {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #d6c8b8;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 14px;
-}
-
-.form-group input:focus {
-    outline: none;
-    border-color: #6b4f3b;
-}
-
-.profile-card form button {
-    padding: 12px 25px;
-    background-color: #6b4f3b;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    font-family: inherit;
-}
-
-.profile-card form button:hover {
-    background-color: #503a2b;
-}
-
-/* B Nazanin font */
-
-body,
-button,
-input,
-a {
-    font-family: "B Nazanin", "BNazanin", Tahoma, sans-serif;
-}
-
-/* Header profile link */
-
-.header-profile-link {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: white;
-    text-decoration: none;
-    font-size: 19px;
-    font-weight: bold;
-    transition: 0.2s;
-}
-
-.header-profile-link:hover {
-    color: #e9dfd2;
-}
-
-.profile-sticker {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    background-color: #e9dfd2;
-    border-radius: 50%;
-    font-size: 23px;
-}
-
-/* Sidebar links */
-
-.sidebar-link {
-    display: block;
-    width: 100%;
-    padding: 14px 12px;
-    margin-bottom: 8px;
-    border-radius: 8px;
-    color: #44352b;
-    text-decoration: none;
-    font-size: 17px;
-    transition: 0.2s;
-}
-
-.sidebar-link:hover,
-.sidebar-link.active {
-    background-color: #6b4f3b;
-    color: white;
-}
-
-/* Profile message */
-
-.profile-message {
-    background-color: #e9dfd2;
-    padding: 15px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    font-size: 17px;
-}
-
 /* Form styles */
-
 .form-group {
     margin-bottom: 20px;
 }
@@ -293,7 +160,6 @@ a {
 }
 
 /* Header actions */
-
 .header-actions {
     display: flex;
     align-items: center;
@@ -301,7 +167,6 @@ a {
 }
 
 /* Home link */
-
 .home-link {
     display: flex;
     align-items: center;
@@ -316,8 +181,7 @@ a {
     color: #e9dfd2;
 }
 
-/* Profile icon */
-
+/* Header profile link */
 .header-profile-link {
     display: flex;
     align-items: center;
@@ -329,6 +193,23 @@ a {
     transition: 0.2s;
 }
 
+.header-profile-link:hover {
+    color: #e9dfd2;
+}
+
+/* Profile sticker */
+.profile-sticker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    background-color: #e9dfd2;
+    border-radius: 50%;
+    font-size: 23px;
+}
+
+/* Profile icon */
 .profile-icon {
     width: 40px;
     height: 40px;
@@ -346,9 +227,59 @@ a {
     transform: scale(1.08);
 }
 
-/* Mobile header */
+/* Sidebar links */
+.sidebar-link {
+    display: block;
+    width: 100%;
+    padding: 14px 12px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    color: #44352b;
+    text-decoration: none;
+    font-size: 17px;
+    transition: 0.2s;
+}
 
+.sidebar-link:hover,
+.sidebar-link.active {
+    background-color: #6b4f3b;
+    color: white;
+}
+
+/* Profile message */
+.profile-message {
+    background-color: #e9dfd2;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 17px;
+}
+
+/* Responsive */
 @media (max-width: 700px) {
+    .dashboard-layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 15px;
+    }
+
+    .sidebar h3 {
+        margin-bottom: 10px;
+    }
+
+    .sidebar button {
+        display: inline-block;
+        width: auto;
+        margin: 4px;
+    }
+
+    .dashboard-content {
+        padding: 22px;
+    }
+
     .dashboard-header {
         padding: 0 15px;
     }
@@ -365,4 +296,3 @@ a {
         font-size: 15px;
     }
 }
-
