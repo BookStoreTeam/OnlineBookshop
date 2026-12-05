@@ -16,7 +16,7 @@
             color: #fff;
         }
         .main-card {
-            max-width: 820px;
+            max-width: 860px;
             background-color: #fffdf9;
             border: 1px solid #e6dac8;
             border-radius: 18px;
@@ -87,7 +87,7 @@
             <div>
                 <h2 class="fw-bold mb-1" style="color: #462d21;">فهرست کتاب‌ها</h2>
                 {% if not request.user.is_staff %}
-                    <p class="mb-0 small" style="color: #7c6354;">کتاب موردنظر خود را انتخاب و فرآیند خرید را بررسی کنید.</p>
+                    <p class="mb-0 small" style="color: #7c6354;">جستجو، فیلتر دسته‌بندی، مرتب‌سازی قیمت و مشاهده جزئیات کتاب‌ها.</p>
                 {% endif %}
             </div>
 
@@ -107,6 +107,39 @@
             </div>
         </div>
 
+        <form method="get" class="row g-2 mb-4">
+            <div class="col-md-5">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ query }}"
+                    class="form-control"
+                    placeholder="جستجو بر اساس عنوان یا نویسنده..."
+                >
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-select">
+                    <option value="">همه دسته‌بندی‌ها</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>
+                            {{ cat.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="sort" class="form-select">
+                    <option value="" {% if not selected_sort %}selected{% endif %}>مرتب‌سازی</option>
+                    <option value="price_asc" {% if selected_sort == "price_asc" %}selected{% endif %}>ارزان‌ترین</option>
+                    <option value="price_desc" {% if selected_sort == "price_desc" %}selected{% endif %}>گران‌ترین</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-brown w-100 rounded-3">اعمال</button>
+                <a href="{% url 'dashboard:book_sample' %}" class="btn btn-outline-brown rounded-3">ریست</a>
+            </div>
+        </form>
+
         {% if messages %}
             {% for message in messages %}
                 <div class="alert notice-box mb-4" role="alert">{{ message }}</div>
@@ -119,17 +152,24 @@
                     <div>
                         <h4 class="fw-bold mb-1" style="color: #3b281e;">{{ book.title }}</h4>
                         <p class="mb-0" style="color: #7c6354;">
-                            نویسنده: {{ book.author }} | قیمت: {{ book.price }}
+                            نویسنده: {{ book.author }}
+                            {% if book.category %} | دسته‌بندی: {{ book.category.name }}{% endif %}
+                            | قیمت: {{ book.price }} تومان
                         </p>
                     </div>
-                    {% if request.user.is_staff %}
-                        <span class="status-badge">حالت مشاهده مدیر</span>
-                    {% else %}
-                        <a href="{% url 'dashboard:buy_book' book.id %}" class="btn btn-brown px-4 py-2 rounded-3">
-                            خرید کتاب
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'dashboard:book_detail' book.id %}" class="btn btn-outline-brown px-3 py-2 rounded-3">
+                            جزئیات کتاب
                         </a>
-                    {% endif %}
+                        {% if not request.user.is_staff %}
+                            <a href="{% url 'dashboard:buy_book' book.id %}" class="btn btn-brown px-4 py-2 rounded-3">
+                                خرید کتاب
+                            </a>
+                        {% endif %}
+                    </div>
                 </div>
+            {% empty %}
+                <div class="alert notice-box mb-0">کتابی با این فیلترها یافت نشد.</div>
             {% endfor %}
         </div>
     </div>

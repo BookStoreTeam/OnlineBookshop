@@ -1,9 +1,12 @@
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import get_user_model
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import NoReverseMatch, reverse
 from django.views.decorators.http import require_POST
+
+from .models import Book, Category
 
 User = get_user_model()
 
@@ -42,45 +45,46 @@ def change_user_status(request, user_id):
 
 
 def book_sample(request):
-    books = [
-        {
-            "id": 1,
-            "title": "مهندسی نرم‌افزار مدرن",
-            "author": "یان سامرویل",
-            "price": "450,000 تومان",
-        },
-        {
-            "id": 2,
-            "title": "طراحی سیستم‌های توزیع‌شده",
-            "author": "مارتین کلمن",
-            "price": "520,000 تومان",
-        },
-        {
-            "id": 3,
-            "title": "اصول پایگاه‌های داده",
-            "author": "راماسریشان و گرکه",
-            "price": "390,000 تومان",
-        },
-        {
-            "id": 4,
-            "title": "شبکه‌های کامپیوتری",
-            "author": "اندرو تننباوم",
-            "price": "480,000 تومان",
-        },
-        {
-            "id": 5,
-            "title": "مفاهیم سیستم‌های عامل",
-            "author": "آبراهام سیلبراتز",
-            "price": "430,000 تومان",
-        },
-        {
-            "id": 6,
-            "title": "ساختمان داده‌ها و الگوریتم‌ها",
-            "author": "توماس کورمن",
-            "price": "560,000 تومان",
-        },
-    ]
-    return render(request, "dashboard/book_sample.html", {"books": books})
+    query = request.GET.get("q", "").strip()
+    category_id = request.GET.get("category", "").strip()
+    sort = request.GET.get("sort", "").strip()
+
+    books = Book.objects.select_related("category").all()
+
+    # PB04: جستجو بر اساس عنوان یا نویسنده
+    if query:
+        books = books.filter(
+            Q(title__icontains=query) | Q(author__icontains=query)
+        )
+
+    # PB04: فیلتر بر اساس دسته‌بندی
+    if category_id.isdigit():
+        books = books.filter(category_id=int(category_id))
+
+    # PB05: مرتب‌سازی بر اساس قیمت
+    if sort == "price_asc":
+        books = books.order_by("price", "id")
+    elif sort == "price_desc":
+        books = books.order_by("-price", "id")
+    else:
+        books = books.order_by("-created_at", "id")
+
+    categories = Category.objects.all()
+
+    context = {
+        "books": books,
+        "categories": categories,
+        "query": query,
+        "selected_category": category_id,
+        "selected_sort": sort,
+    }
+    return render(request, "dashboard/book_sample.html", context)
+
+
+def book_detail(request, book_id):
+    # PB05: مشاهده جزئیات کامل کتاب
+    book = get_object_or_404(Book.objects.select_related("category"), pk=book_id)
+    return render(request, "dashboard/book_detail.html", {"book": book})
 
 
 def buy_book(request, book_id):
@@ -103,3 +107,4 @@ def buy_book(request, book_id):
 
 def register_preview(request):
     return render(request, "dashboard/register_preview.html")
+
