@@ -49,11 +49,20 @@
 <div class="container py-5">
     <div class="card main-card p-4 p-md-5 mx-auto">
         <h3 class="fw-bold mb-2" style="color: #462d21;">داشبورد مدیریت</h3>
-        <p class="mb-4" style="color: #7c6354;">مدیریت وضعیت حساب کاربران و کنترل دسترسی‌ها.</p>
+        <p class="mb-4" style="color: #7c6354;">مدیریت وضعیت حساب کاربران، دسته‌بندی‌ها و کتاب‌ها.</p>
 
         <div class="d-flex flex-wrap gap-3">
             <a href="{% url 'dashboard:users' %}" class="btn btn-brown px-4 py-2 rounded-3">
                 مدیریت کاربران
+            </a>
+            <a href="{% url 'dashboard:categories' %}" class="btn btn-brown px-4 py-2 rounded-3">
+                مدیریت دسته‌بندی‌ها
+            </a>
+            <a href="{% url 'dashboard:books' %}" class="btn btn-brown px-4 py-2 rounded-3">
+                مدیریت کتاب‌ها
+            </a>
+            <a href="{% url 'dashboard:stock' %}" class="btn btn-brown px-4 py-2 rounded-3">
+                مدیریت موجودی
             </a>
         </div>
     </div>
