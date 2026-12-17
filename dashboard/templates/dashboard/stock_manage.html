@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>مدیریت موجودی کتاب‌ها | فروشگاه کتاب</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #f5efe6;
+            color: #3b281e;
+        }
+        .top-bar {
+            background-color: #5c3d2e;
+            color: #fff;
+        }
+        .main-card {
+            max-width: 980px;
+            background-color: #fffdf9;
+            border: 1px solid #e6dac8;
+            border-radius: 18px;
+            box-shadow: 0 10px 28px rgba(92, 61, 46, 0.08);
+        }
+        .table thead th {
+            background-color: #efe5d8;
+            color: #462d21;
+            border-bottom-color: #decbb3;
+        }
+        .btn-brown {
+            background-color: #5c3d2e;
+            color: #fff;
+            border: none;
+        }
+        .btn-brown:hover {
+            background-color: #462d21;
+            color: #fff;
+        }
+        .btn-outline-brown {
+            color: #5c3d2e;
+            border: 1px solid #5c3d2e;
+            background-color: transparent;
+        }
+        .btn-outline-brown:hover {
+            background-color: #5c3d2e;
+            color: #fff;
+        }
+        .stock-badge-ok {
+            background-color: #efe5d8;
+            color: #462d21;
+        }
+        .stock-badge-low {
+            background-color: #f8e3df;
+            color: #8b2e23;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar top-bar shadow-sm py-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-white" href="{% url 'dashboard:dashboard_home' %}">فروشگاه آنلاین کتاب</a>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <a class="nav-link text-white-50" href="{% url 'dashboard:dashboard_home' %}">داشبورد</a>
+            <a class="nav-link text-white-50" href="{% url 'dashboard:books' %}">مدیریت کتاب‌ها</a>
+            <a class="nav-link text-white-50" href="{% url 'dashboard:categories' %}">دسته‌بندی‌ها</a>
+            <a class="nav-link text-white-50" href="/admin/">پنل مدیریت</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <div class="card main-card p-4 p-md-5 mx-auto">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold m-0" style="color: #462d21;">مدیریت موجودی کتاب‌ها</h3>
+            <a href="{% url 'dashboard:dashboard_home' %}" class="btn btn-sm btn-outline-brown px-3 py-2 rounded-3 text-nowrap">بازگشت</a>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert rounded-3" style="background-color: #efe5d8; color: #462d21; border: 1px solid #d8c2a6;" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="table align-middle table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>عنوان کتاب</th>
+                        <th>نویسنده</th>
+                        <th>دسته‌بندی</th>
+                        <th>وضعیت موجودی</th>
+                        <th>تنظیم سریع موجودی</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td><strong>{{ book.title }}</strong></td>
+                            <td>{{ book.author }}</td>
+                            <td>{{ book.category.name|default:"—" }}</td>
+                            <td>
+                                {% if book.stock > 0 %}
+                                    <span class="badge rounded-pill px-3 py-2 stock-badge-ok">{{ book.stock }} عدد موجود</span>
+                                {% else %}
+                                    <span class="badge rounded-pill px-3 py-2 stock-badge-low">ناموجود (۰)</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <form method="post" action="{% url 'dashboard:stock_update' book.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="increment">
+                                        <button type="submit" class="btn btn-sm btn-outline-brown rounded-3">+</button>
+                                    </form>
+
+                                    <form method="post" action="{% url 'dashboard:stock_update' book.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="decrement">
+                                        <button type="submit" class="btn btn-sm btn-outline-brown rounded-3">−</button>
+                                    </form>
+
+                                    <form method="post" action="{% url 'dashboard:stock_update' book.id %}" class="d-flex align-items-center gap-1">
+                                        {% csrf_token %}
+                                        <input type="number" name="stock" value="{{ book.stock }}" min="0" class="form-control form-control-sm" style="width: 85px;">
+                                        <button type="submit" class="btn btn-sm btn-brown rounded-3">ثبت</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4" style="color: #7c6354;">کتابی برای نمایش موجودی ثبت نشده است.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
