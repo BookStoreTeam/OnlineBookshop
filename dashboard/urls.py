@@ -23,9 +23,4 @@ urlpatterns = [
     path("book-sample/<int:book_id>/", views.book_detail, name="book_detail"),
     path("book-sample/<int:book_id>/buy/", views.buy_book, name="buy_book"),
     path("register/", views.register_preview, name="register_preview"),
-    path("orders/", views.order_list, name="order_list"),
-    path("orders/<int:order_id>/", views.order_detail, name="order_detail"),
-    path("book-sample/<int:book_id>/order/", views.create_order, name="create_order"),
-
-
 ]
