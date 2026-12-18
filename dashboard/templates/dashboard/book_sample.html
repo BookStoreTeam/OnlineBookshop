@@ -13,7 +13,7 @@
         }
         .top-bar {
             background-color: #5c3d2e;
-            color: #fff;
+            color: #fff;حغفاخد ئشدش
         }
         .main-card {
             max-width: 860px;
@@ -100,7 +100,7 @@
                     {% endif %}
                 </span>
                 {% if request.user.is_staff %}
-                    <a href="{% url 'dashboard:dashboard_home' %}" class="btn btn-outline-brown btn-sm px-3 py-2 rounded-3 text-nowrap">
+                    <a href="{% url 'dashboard:dashboard_home' %}" class="btn btn-outline-brown btn-sm px-3 py-2 rounded-3">
                         بازگشت
                     </a>
                 {% endif %}
@@ -135,8 +135,8 @@
                 </select>
             </div>
             <div class="col-md-2 d-flex gap-1">
-                <button type="submit" class="btn btn-brown w-100 rounded-3 text-nowrap">اعمال</button>
-                <a href="{% url 'dashboard:book_sample' %}" class="btn btn-outline-brown rounded-3 text-nowrap">ریست</a>
+                <button type="submit" class="btn btn-brown w-100 rounded-3">اعمال</button>
+                <a href="{% url 'dashboard:book_sample' %}" class="btn btn-outline-brown rounded-3">ریست</a>
             </div>
         </form>
 
@@ -149,23 +149,31 @@
         <div class="d-flex flex-column gap-3">
             {% for book in books %}
                 <div class="book-item p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-                    <div class="min-w-0">
+                    <div>
                         <h4 class="fw-bold mb-1" style="color: #3b281e;">{{ book.title }}</h4>
                         <p class="mb-0" style="color: #7c6354;">
                             نویسنده: {{ book.author }}
                             {% if book.category %} | دسته‌بندی: {{ book.category.name }}{% endif %}
-                            | <span class="text-nowrap">قیمت: {{ book.price }} تومان</span>
+                            | قیمت: {{ book.price }} تومان
                         </p>
                     </div>
-                    <div class="d-flex flex-wrap gap-2 flex-shrink-0">
-                        <a href="{% url 'dashboard:book_detail' book.id %}" class="btn btn-outline-brown px-3 py-2 rounded-3 text-nowrap">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'dashboard:book_detail' book.id %}" class="btn btn-outline-brown px-3 py-2 rounded-3">
                             جزئیات کتاب
                         </a>
                         {% if not request.user.is_staff %}
-                            <a href="{% url 'dashboard:buy_book' book.id %}" class="btn btn-brown px-4 py-2 rounded-3 text-nowrap">
-                                خرید کتاب
-                            </a>
+                            {% if request.user.is_authenticated %}
+                                <a href="{% url 'dashboard:create_order' book.id %}" class="btn btn-brown px-4 py-2 rounded-3">
+                                                                                    خرید کتاب
+                                                                  </a>
+                                                                {% else %}
+                                                                <a href="{% url 'dashboard:buy_book' book.id %}" class="btn btn-brown px-4 py-2 rounded-3">
+                                                                                          خرید کتاب
+                                                                      </a>
+                             {% endif %}
                         {% endif %}
+
+
                     </div>
                 </div>
             {% empty %}
