@@ -8,8 +8,15 @@ from dashboard.models import Book
 from .models import Cart, CartItem, Order, OrderItem
 
 
+def _is_staff_user(user):
+    return bool(user.is_staff or user.is_superuser)
+
+
 @login_required
 def add_to_cart(request, book_id):
+    if _is_staff_user(request.user):
+        return redirect("dashboard:dashboard_home")
+
     if request.method == "POST":
         book = get_object_or_404(Book, id=book_id)
 
@@ -28,11 +35,14 @@ def add_to_cart(request, book_id):
         messages.success(request, "کتاب به سبد خرید اضافه شد.")
         return redirect("cart:view_cart")
 
-    return redirect("dashboard:book_list")
+    return redirect("dashboard:book_sample")
 
 
 @login_required
 def view_cart(request):
+    if _is_staff_user(request.user):
+        return redirect("dashboard:dashboard_home")
+
     cart, created = Cart.objects.get_or_create(user=request.user)
     items = cart.items.select_related("book").all()
 
@@ -48,6 +58,9 @@ def view_cart(request):
 @login_required
 @require_POST
 def remove_from_cart(request, item_id):
+    if _is_staff_user(request.user):
+        return redirect("dashboard:dashboard_home")
+
     cart = get_object_or_404(Cart, user=request.user)
     item = get_object_or_404(CartItem, id=item_id, cart=cart)
     item.delete()
@@ -59,6 +72,9 @@ def remove_from_cart(request, item_id):
 @login_required
 @require_POST
 def update_quantity(request, item_id):
+    if _is_staff_user(request.user):
+        return redirect("dashboard:dashboard_home")
+
     cart = get_object_or_404(Cart, user=request.user)
     item = get_object_or_404(CartItem, id=item_id, cart=cart)
 
@@ -87,6 +103,9 @@ def update_quantity(request, item_id):
 @login_required
 @require_POST
 def order_create(request):
+    if _is_staff_user(request.user):
+        return redirect("dashboard:dashboard_home")
+
     cart, created = Cart.objects.get_or_create(user=request.user)
     items = list(cart.items.select_related("book").all())
 
@@ -142,6 +161,9 @@ def order_create(request):
 
 @login_required
 def order_detail(request, order_id):
+    if _is_staff_user(request.user):
+        return redirect("dashboard:dashboard_home")
+
     order = get_object_or_404(
         Order.objects.prefetch_related("items"),
         pk=order_id,
@@ -152,5 +174,8 @@ def order_detail(request, order_id):
 
 @login_required
 def order_list(request):
+    if _is_staff_user(request.user):
+        return redirect("dashboard:dashboard_home")
+
     orders = Order.objects.filter(user=request.user).order_by("-created_at")
     return render(request, "cart/order_list.html", {"orders": orders})
