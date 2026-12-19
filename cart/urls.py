@@ -8,4 +8,9 @@ urlpatterns = [
     path("", views.view_cart, name="view_cart"),
     path("remove/<int:item_id>/", views.remove_from_cart, name="remove_from_cart"),
     path("update/<int:item_id>/", views.update_quantity, name="update_quantity"),
+
+    # مسیرهای سفارش
+    path("order/create/", views.order_create, name="order_create"),
+    path("orders/", views.order_list, name="order_list"),
+    path("orders/<int:order_id>/", views.order_detail, name="order_detail"),
 ]

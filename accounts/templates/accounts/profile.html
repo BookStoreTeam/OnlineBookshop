@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>> پنل کاربری | فروشگاه آنلاین کتاب</title>
+    <title>پنل کاربری | فروشگاه آنلاین کتاب</title>
 
     <!-- Vazirmatn Font -->
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
@@ -16,7 +16,6 @@
     <link rel="stylesheet" href="{% static 'accounts/css/profile.css' %}">
 
     <style>
-        /* Use the same font as the homepage */
         body,
         body * {
             font-family: 'Vazirmatn', sans-serif !important;
@@ -53,47 +52,21 @@
         <!-- Back to home -->
         <a href="{% url 'dashboard:book_sample' %}" class="home-link">
             <span>بازگشت به صفحه اصلی</span>
-
-            <svg xmlns="http://www.w3.org/2000/svg"
-                 width="21"
-                 height="21"
-                 viewBox="0 0 24 24"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="1.8"
-                 stroke-linecap="round"
-                 stroke-linejoin="round">
-
+            <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M15 18l-6-6 6-6"/>
                 <path d="M9 12h12"/>
-
             </svg>
         </a>
 
         <!-- User profile -->
         <a href="{% url 'profile' %}" class="header-profile-link">
-
             <span class="profile-icon">
-
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     width="23"
-                     height="23"
-                     viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="1.7"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
-
+                <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="8" r="4"/>
                     <path d="M5 21v-2a7 7 0 0 1 14 0v2"/>
-
                 </svg>
-
             </span>
-
             <span>پنل کاربری</span>
-
         </a>
 
     </div>
@@ -108,20 +81,16 @@
         <h3><strong>حساب کاربری</strong></h3>
 
         <a href="{% url 'profile' %}" class="sidebar-link">
-            <strong> پروفایل من</strong>
-
+            <strong>پروفایل من</strong>
         </a>
 
-        <a href="{% url 'profile_edit' %}"
-           class="sidebar-link {% if editing %}active{% endif %}">
+        <a href="{% url 'profile_edit' %}" class="sidebar-link {% if editing %}active{% endif %}">
             <strong>ویرایش پروفایل</strong>
-
         </a>
 
         {% if request.user.is_staff %}
             <a href="{% url 'dashboard:dashboard_home' %}" class="sidebar-link">
                 <strong>داشبورد مدیریت</strong>
-
             </a>
         {% endif %}
 
@@ -129,18 +98,23 @@
             {% if request.user.is_staff %}
                 فهرست کتاب‌ها
             {% else %}
-             <strong>
-                فهرست کتاب‌ها و خرید
-                 </strong>
+                <strong>فهرست کتاب‌ها و خرید</strong>
             {% endif %}
+        </a>
+
+        <!-- لینک‌های جدید -->
+        <a href="{% url 'cart:view_cart' %}" class="sidebar-link">
+            <strong>سبد خرید من</strong>
+        </a>
+
+        <a href="{% url 'cart:order_list' %}" class="sidebar-link">
+            <strong>سفارش‌های من</strong>
         </a>
 
         <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
-
             <button type="submit">
-                <strong>
-                خروج از حساب</strong>
+                <strong>خروج از حساب</strong>
             </button>
         </form>
 
@@ -157,92 +131,51 @@
             {% endfor %}
         {% endif %}
 
-
         {% if editing %}
 
             <section class="content-section active">
-
                 <h1>ویرایش پروفایل</h1>
 
                 <div class="profile-card">
-
                     <form method="post" action="{% url 'profile_edit' %}">
-
                         {% csrf_token %}
-
                         {{ form.non_field_errors }}
 
                         <div class="form-group">
-
-                            <label for="{{ form.first_name.id_for_label }}">
-                                نام
-                            </label>
-
+                            <label for="{{ form.first_name.id_for_label }}">نام</label>
                             {{ form.first_name }}
                             {{ form.first_name.errors }}
-
                         </div>
 
                         <div class="form-group">
-
-                            <label for="{{ form.last_name.id_for_label }}">
-                                نام خانوادگی
-                            </label>
-
+                            <label for="{{ form.last_name.id_for_label }}">نام خانوادگی</label>
                             {{ form.last_name }}
                             {{ form.last_name.errors }}
-
                         </div>
 
                         <div class="form-group">
-
-                            <label for="{{ form.email.id_for_label }}">
-                                ایمیل
-                            </label>
-
+                            <label for="{{ form.email.id_for_label }}">ایمیل</label>
                             {{ form.email }}
                             {{ form.email.errors }}
-
                         </div>
 
-                        <button type="submit">
-                            ذخیره تغییرات
-                        </button>
-
+                        <button type="submit">ذخیره تغییرات</button>
                     </form>
-
                 </div>
-
             </section>
 
         {% else %}
 
             <section class="content-section active">
-
                 <h1>پروفایل من</h1>
 
                 <div class="profile-card">
-
                     <h3>اطلاعات حساب کاربری</h3>
-
-                    <p>
-                        نام کاربری: {{ user.username }}
-                    </p>
-
-                    <p>
-                        نام: {{ user.first_name }}
-                    </p>
-
-                    <p>
-                        نام خانوادگی: {{ user.last_name }}
-                    </p>
-
-                    <p>
-                        ایمیل: {{ user.email }}
-                    </p>
-
+                    <p>نام کاربری: {{ user.username }}</p>
+                    <p>نام: {{ user.first_name }}</p>
+                    <p>نام خانوادگی: {{ user.last_name }}</p>
+                    <p>ایمیل: {{ user.email }}</p>
                 </div>
-
             </section>
 
         {% endif %}
@@ -253,4 +186,3 @@
 
 </body>
 </html>
-```
