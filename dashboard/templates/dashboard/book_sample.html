@@ -130,7 +130,7 @@
                     پروفایل من
                 </a>
 
-                {% if not request.user.is_staff %}
+                {% if not request.user.is_staff and not request.user.is_superuser %}
 
                     <!-- Shopping cart -->
                     <a class="nav-link" href="{% url 'cart:view_cart' %}">
@@ -156,7 +156,7 @@
 
             {% endif %}
 
-            {% if request.user.is_staff %}
+            {% if request.user.is_staff or request.user.is_superuser %}
 
                 <!-- Dashboard -->
                 <a class="nav-link" href="{% url 'dashboard:dashboard_home' %}">
@@ -188,7 +188,7 @@
                     فهرست کتاب‌ها
                 </h2>
 
-                {% if not request.user.is_staff %}
+                {% if not request.user.is_staff and not request.user.is_superuser %}
                     <p class="mb-0 small" style="color: #7c6354;">
                         جستجو، فیلتر دسته‌بندی، مرتب‌سازی قیمت و مشاهده جزئیات کتاب‌ها.
                     </p>
@@ -204,13 +204,6 @@
                         وضعیت فعلی: مهمان
                     {% endif %}
                 </span>
-
-                {% if request.user.is_staff %}
-                    <a href="{% url 'dashboard:dashboard_home' %}"
-                       class="btn btn-outline-brown btn-sm px-3 py-2 rounded-3 text-nowrap">
-                        بازگشت
-                    </a>
-                {% endif %}
 
             </div>
         </div>
@@ -231,49 +224,48 @@
             <!-- Category filter -->
             <div class="col-md-3">
                 <select name="category" class="form-select">
-
                     <option value="">همه دسته‌بندی‌ها</option>
-
                     {% for cat in categories %}
-                        <option value="{{ cat.id }}"
-                            {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>
-                            {{ cat.name }}
-                        </option>
+                        {% if selected_category == cat.id|stringformat:"s" %}
+                            <option value="{{ cat.id }}" selected>{{ cat.name }}</option>
+                        {% else %}
+                            <option value="{{ cat.id }}">{{ cat.name }}</option>
+                        {% endif %}
                     {% endfor %}
-
                 </select>
             </div>
 
             <!-- Price sorting -->
             <div class="col-md-2">
                 <select name="sort" class="form-select">
+                    {% if not selected_sort %}
+                        <option value="" selected>مرتب‌سازی</option>
+                    {% else %}
+                        <option value="">مرتب‌سازی</option>
+                    {% endif %}
 
-                    <option value="" {% if not selected_sort %}selected{% endif %}>
-                        مرتب‌سازی
-                    </option>
+                    {% if selected_sort == "price_asc" %}
+                        <option value="price_asc" selected>ارزان‌ترین</option>
+                    {% else %}
+                        <option value="price_asc">ارزان‌ترین</option>
+                    {% endif %}
 
-                    <option value="price_asc" {% if selected_sort == "price_asc" %}selected{% endif %}>
-                        ارزان‌ترین
-                    </option>
-
-                    <option value="price_desc" {% if selected_sort == "price_desc" %}selected{% endif %}>
-                        گران‌ترین
-                    </option>
-
+                    {% if selected_sort == "price_desc" %}
+                        <option value="price_desc" selected>گران‌ترین</option>
+                    {% else %}
+                        <option value="price_desc">گران‌ترین</option>
+                    {% endif %}
                 </select>
             </div>
 
             <div class="col-md-2 d-flex gap-1">
-
                 <button type="submit" class="btn btn-brown w-100 rounded-3 text-nowrap">
                     اعمال
                 </button>
-
                 <a href="{% url 'dashboard:book_sample' %}"
                    class="btn btn-outline-brown rounded-3 text-nowrap">
                     ریست
                 </a>
-
             </div>
 
         </form>
@@ -301,17 +293,11 @@
                         </h4>
 
                         <p class="mb-0" style="color: #7c6354;">
-
                             نویسنده: {{ book.author }}
-
                             {% if book.category %}
                                 | دسته‌بندی: {{ book.category.name }}
                             {% endif %}
-
-                            | <span class="text-nowrap">
-                                قیمت: {{ book.price }} تومان
-                            </span>
-
+                            | <span class="text-nowrap">قیمت: {{ book.price }} تومان</span>
                         </p>
 
                     </div>
@@ -323,11 +309,10 @@
                             جزئیات کتاب
                         </a>
 
-                        {% if request.user.is_authenticated and not request.user.is_staff %}
+                        {% if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
 
                             <form method="post" action="{% url 'cart:add_to_cart' book.id %}">
                                 {% csrf_token %}
-
                                 <button type="submit"
                                         class="btn btn-brown px-4 py-2 rounded-3 text-nowrap">
                                     افزودن به سبد خرید
@@ -362,4 +347,3 @@
 
 </body>
 </html>
-```
