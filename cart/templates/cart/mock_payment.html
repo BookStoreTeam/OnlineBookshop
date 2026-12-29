@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}
+پرداخت آزمایشی | فروشگاه کتاب
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-card {
+        max-width: 550px;
+        background-color: #fffdf9;
+        border: 1px solid #e6dac8;
+        border-radius: 18px;
+    }
+
+    .btn-brown {
+        background-color: #5c3d2e;
+        color: white;
+        border: none;
+    }
+
+    .btn-brown:hover {
+        background-color: #462d21;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="card payment-card p-4 p-md-5 mx-auto shadow-sm">
+
+        <div class="text-center mb-4">
+            <h3 class="fw-bold">درگاه پرداخت آزمایشی</h3>
+        </div>
+
+        <div class="alert alert-info">
+            <strong>شماره سفارش:</strong>
+            {{ order.id }}
+        </div>
+
+        <div class="mb-3">
+            <strong>درگاه انتخاب‌شده:</strong>
+            {{ order.get_payment_gateway_display }}
+        </div>
+
+        <div class="mb-4">
+            <strong>مبلغ قابل پرداخت:</strong>
+            {{ order.total_amount }} تومان
+        </div>
+
+        <hr>
+
+        <p class="text-center fw-bold">
+            نتیجه پرداخت آزمایشی را انتخاب کنید:
+        </p>
+
+        <div class="d-grid gap-3">
+
+            <form method="post" action="#">
+                {% csrf_token %}
+                <button type="submit"
+                        class="btn btn-success w-100 py-2"
+                        disabled>
+                    پرداخت موفق (در مرحله بعد فعال می‌شود)
+                </button>
+            </form>
+
+            <form method="post" action="#">
+                {% csrf_token %}
+                <button type="submit"
+                        class="btn btn-danger w-100 py-2"
+                        disabled>
+                    لغو پرداخت (در مرحله بعد فعال می‌شود)
+                </button>
+            </form>
+
+        </div>
+
+        <a href="{% url 'cart:order_list' %}"
+           class="btn btn-outline-secondary w-100 mt-3">
+            بازگشت به سفارش‌ها
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

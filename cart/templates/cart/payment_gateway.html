@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}
+انتخاب درگاه پرداخت | فروشگاه کتاب
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-card {
+        max-width: 650px;
+        background: #fffdf9;
+        border: 1px solid #e6dac8;
+        border-radius: 18px;
+    }
+
+    .gateway-option {
+        display: block;
+        padding: 18px;
+        margin-bottom: 15px;
+        border: 1px solid #e6dac8;
+        border-radius: 12px;
+        cursor: pointer;
+    }
+
+    .gateway-option:hover {
+        background: #f7efe4;
+    }
+
+    .btn-brown {
+        background: #5c3d2e;
+        color: white;
+        border: none;
+    }
+
+    .btn-brown:hover {
+        background: #462d21;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="card payment-card p-4 p-md-5 mx-auto shadow-sm">
+
+        <h3 class="fw-bold mb-3">
+            انتخاب درگاه پرداخت
+        </h3>
+
+        <p>
+            لطفاً درگاه پرداخت موردنظر خود را انتخاب کنید.
+        </p>
+
+
+
+        <form method="post" action="{% url 'cart:order_create' %}">
+            {% csrf_token %}
+
+            <label class="gateway-option">
+
+                <input type="radio"
+                       name="payment_gateway"
+                       value="mellat"
+                       required>
+
+                <strong>درگاه بانک ملت</strong>
+
+                <div class="text-muted small mt-1">
+                    پرداخت آزمایشی با درگاه ملت
+                </div>
+
+            </label>
+
+            <label class="gateway-option">
+
+                <input type="radio"
+                       name="payment_gateway"
+                       value="saman"
+                       required>
+
+                <strong>درگاه بانک سامان</strong>
+
+                <div class="text-muted small mt-1">
+                    پرداخت آزمایشی با درگاه سامان
+                </div>
+
+            </label>
+
+            <button type="submit" class="btn btn-brown w-100 py-2 mt-3">
+                تأیید درگاه و ادامه
+            </button>
+
+            <a href="{% url 'cart:view_cart' %}"
+               class="btn btn-outline-secondary w-100 mt-2">
+                بازگشت به سبد خرید
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

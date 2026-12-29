@@ -13,4 +13,11 @@ urlpatterns = [
     path("order/create/", views.order_create, name="order_create"),
     path("orders/", views.order_list, name="order_list"),
     path("orders/<int:order_id>/", views.order_detail, name="order_detail"),
+
+    # مسیر پرداخت آزمایشی
+    path(
+        "payment/<int:order_id>/",
+        views.mock_payment,
+        name="mock_payment"
+    ),
 ]

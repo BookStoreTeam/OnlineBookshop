@@ -47,6 +47,18 @@ class Order(models.Model):
         ("canceled", "لغو شده"),
     ]
 
+    PAYMENT_GATEWAY_CHOICES = [
+        ("mellat", "درگاه بانک ملت"),
+        ("saman", "درگاه بانک سامان"),
+    ]
+
+    payment_gateway = models.CharField(
+        max_length=20,
+        choices=PAYMENT_GATEWAY_CHOICES,
+        blank=True,
+        default=""
+    )
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

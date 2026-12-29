@@ -97,7 +97,7 @@ def update_quantity(request, item_id):
 
 
 # ==========================================
-# PB13, PB14, PB15: ثبت سفارش، محاسبه مبلغ کل، کاهش موجودی
+# PB13, PB14, PB15: ثبت سفارش و کاهش موجودی
 # ==========================================
 
 @login_required
@@ -113,25 +113,39 @@ def order_create(request):
         messages.error(request, "سبد خرید شما خالی است.")
         return redirect("cart:view_cart")
 
-    # PB14: محاسبه مبلغ کل
     total_amount = sum(item.book.price * item.quantity for item in items)
 
-    # بررسی موجودی قبل از ثبت
+    # بررسی موجودی کتاب‌ها
     for item in items:
         if item.quantity > item.book.stock:
             messages.error(
                 request,
-                f"موجودی کتاب «{item.book.title}» کافی نیست. "
-                f"(موجودی: {item.book.stock})"
+                f"موجودی کتاب «{item.book.title}» کافی نیست."
             )
             return redirect("cart:view_cart")
 
-    # PB13 + PB15 با تراکنش اتمیک
+    # نمایش صفحه انتخاب درگاه
+    payment_gateway = request.POST.get("payment_gateway")
+
+    if not payment_gateway:
+        return render(request, "cart/payment_gateway.html", {
+            "total": total_amount,
+        })
+
+    # اعتبارسنجی درگاه انتخابی
+    valid_gateways = dict(Order.PAYMENT_GATEWAY_CHOICES)
+
+    if payment_gateway not in valid_gateways:
+        messages.error(request, "درگاه پرداخت انتخاب‌شده معتبر نیست.")
+        return redirect("cart:view_cart")
+
+    # ثبت سفارش و کاهش موجودی
     with transaction.atomic():
         order = Order.objects.create(
             user=request.user,
             total_amount=total_amount,
-            status="pending"
+            status="pending",
+            payment_gateway=payment_gateway
         )
 
         for item in items:
@@ -144,20 +158,42 @@ def order_create(request):
                 line_total=item.book.price * item.quantity
             )
 
-            # PB15: کاهش موجودی کتاب
             item.book.stock -= item.quantity
             item.book.save(update_fields=["stock"])
 
-        # خالی کردن سبد خرید بعد از ثبت
         cart.items.all().delete()
 
     messages.success(
         request,
-        f"سفارش شماره {order.id} با موفقیت ثبت شد. "
-        f"مبلغ کل: {total_amount} تومان"
+        f"سفارش شماره {order.id} با موفقیت ثبت شد."
     )
-    return redirect("cart:order_detail", order_id=order.id)
 
+    return redirect("cart:mock_payment", order_id=order.id)
+
+
+# ==========================================
+# PB17: هدایت به درگاه پرداخت آزمایشی
+# ==========================================
+
+@login_required
+def mock_payment(request, order_id):
+    if _is_staff_user(request.user):
+        return redirect("dashboard:dashboard_home")
+
+    order = get_object_or_404(
+        Order,
+        pk=order_id,
+        user=request.user
+    )
+
+    return render(request, "cart/mock_payment.html", {
+        "order": order,
+    })
+
+
+# ==========================================
+# جزئیات سفارش
+# ==========================================
 
 @login_required
 def order_detail(request, order_id):
@@ -169,7 +205,10 @@ def order_detail(request, order_id):
         pk=order_id,
         user=request.user
     )
-    return render(request, "cart/order_detail.html", {"order": order})
+
+    return render(request, "cart/order_detail.html", {
+        "order": order,
+    })
 
 
 @login_required
@@ -177,5 +216,10 @@ def order_list(request):
     if _is_staff_user(request.user):
         return redirect("dashboard:dashboard_home")
 
-    orders = Order.objects.filter(user=request.user).order_by("-created_at")
-    return render(request, "cart/order_list.html", {"orders": orders})
+    orders = Order.objects.filter(
+        user=request.user
+    ).order_by("-created_at")
+
+    return render(request, "cart/order_list.html", {
+        "orders": orders,
+    })
