@@ -1,91 +1,243 @@
 {% extends "base.html" %}
 
 {% block title %}
-پرداخت آزمایشی | فروشگاه کتاب
+{% if step == "confirm" %}پرداخت آزمایشی | فروشگاه کتاب{% else %}انتخاب درگاه پرداخت | فروشگاه کتاب{% endif %}
 {% endblock %}
 
 {% block extra_css %}
 <style>
     .payment-card {
-        max-width: 550px;
+        max-width: 540px;
+        background-color: #fffdf9;
+        border: 1px solid #ece3d5;
+        border-radius: 18px;
+        box-shadow: 0 10px 28px rgba(92, 61, 46, 0.06);
+        direction: rtl;
+        text-align: right;
+    }
+
+    .notice-box {
+        background-color: #f7efe4;
+        color: #5c3d2e;
+        border: 1px solid #e3d1b9;
+        border-radius: 12px;
+    }
+
+    .gateway-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
         background-color: #fffdf9;
         border: 1px solid #e6dac8;
-        border-radius: 18px;
+        border-radius: 12px;
+        padding: 14px 16px;
+        cursor: pointer;
+    }
+
+    .gateway-option input[type="radio"] {
+        accent-color: #5c3d2e;
+        transform: scale(1.15);
     }
 
     .btn-brown {
         background-color: #5c3d2e;
-        color: white;
+        color: #ffffff;
         border: none;
+        border-radius: 8px;
     }
 
     .btn-brown:hover {
         background-color: #462d21;
-        color: white;
+        color: #ffffff;
+    }
+
+    .order-id-banner {
+        background-color: #d7f3fc;
+        color: #1f4e5f;
+        border-radius: 10px;
+        padding: 13px 18px;
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.98rem;
+        margin-bottom: 18px;
+    }
+
+    .meta-line {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 6px;
+        font-size: 0.97rem;
+    }
+
+    .meta-value {
+        unicode-bidi: isolate;
+    }
+
+    .btn-pay-success {
+        background-color: #63a882;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        padding: 11px 16px;
+        font-weight: 500;
+    }
+
+    .btn-pay-success:hover {
+        background-color: #52936f;
+        color: #ffffff;
+    }
+
+    .btn-pay-danger {
+        background-color: #df7b85;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        padding: 11px 16px;
+        font-weight: 500;
+    }
+
+    .btn-pay-danger:hover {
+        background-color: #cc6570;
+        color: #ffffff;
+    }
+
+    .btn-back-orders {
+        background-color: #ffffff;
+        color: #5c534c;
+        border: 1px solid #c9c2ba;
+        border-radius: 8px;
+        padding: 10px 16px;
+        text-decoration: none;
+        display: block;
+        text-align: center;
+    }
+
+    .btn-back-orders:hover {
+        background-color: #f7f3ed;
+        color: #3d352e;
     }
 </style>
 {% endblock %}
 
 {% block content %}
-
 <div class="container py-5">
+    <div class="card payment-card p-4 p-md-5 mx-auto">
 
-    <div class="card payment-card p-4 p-md-5 mx-auto shadow-sm">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert notice-box mb-3 text-center">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
 
-        <div class="text-center mb-4">
-            <h3 class="fw-bold">درگاه پرداخت آزمایشی</h3>
-        </div>
+        {% if step != "confirm" %}
+            <div class="text-center mb-4">
+                <h3 class="fw-bold">انتخاب درگاه پرداخت</h3>
+                <p class="text-muted small mb-0">لطفاً درگاه پرداخت موردنظر خود را انتخاب کنید.</p>
+            </div>
 
-        <div class="alert alert-info">
-            <strong>شماره سفارش:</strong>
-            {{ order.id }}
-        </div>
-
-        <div class="mb-3">
-            <strong>درگاه انتخاب‌شده:</strong>
-            {{ order.get_payment_gateway_display }}
-        </div>
-
-        <div class="mb-4">
-            <strong>مبلغ قابل پرداخت:</strong>
-            {{ order.total_amount }} تومان
-        </div>
-
-        <hr>
-
-        <p class="text-center fw-bold">
-            نتیجه پرداخت آزمایشی را انتخاب کنید:
-        </p>
-
-        <div class="d-grid gap-3">
-
-            <form method="post" action="#">
+            <form method="post" action="{% url 'cart:mock_payment' order.id %}">
                 {% csrf_token %}
-                <button type="submit"
-                        class="btn btn-success w-100 py-2"
-                        disabled>
-                    پرداخت موفق (در مرحله بعد فعال می‌شود)
-                </button>
+
+                <div class="d-grid gap-3 mb-4">
+                    <label class="gateway-option">
+                        <div>
+                            <div class="fw-bold">درگاه بانک ملت</div>
+                            <div class="text-muted small">پرداخت آزمایشی با درگاه ملت</div>
+                        </div>
+                        <input type="radio" name="payment_gateway" value="mellat"
+                               {% if order.payment_gateway != "saman" %}checked{% endif %}>
+                    </label>
+
+                    <label class="gateway-option">
+                        <div>
+                            <div class="fw-bold">درگاه بانک سامان</div>
+                            <div class="text-muted small">پرداخت آزمایشی با درگاه سامان</div>
+                        </div>
+                        <input type="radio" name="payment_gateway" value="saman"
+                               {% if order.payment_gateway == "saman" %}checked{% endif %}>
+                    </label>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-brown py-2">
+                        تأیید درگاه و ادامه
+                    </button>
+                    <a href="{% url 'cart:view_cart' %}" class="btn btn-outline-secondary py-2">
+                        بازگشت به سبد خرید
+                    </a>
+                </div>
             </form>
+        {% else %}
+            <div class="text-center mb-4">
+                <h3 class="fw-bold mb-0">درگاه پرداخت آزمایشی</h3>
+            </div>
 
-            <form method="post" action="#">
-                {% csrf_token %}
-                <button type="submit"
-                        class="btn btn-danger w-100 py-2"
-                        disabled>
-                    لغو پرداخت (در مرحله بعد فعال می‌شود)
-                </button>
-            </form>
+            <div class="order-id-banner">
+                <span class="fw-bold">شماره سفارش:</span>
+                <span class="meta-value">{{ order.id }}</span>
+            </div>
 
-        </div>
+            <div class="meta-line">
+                <strong class="fw-bold">درگاه انتخاب‌شده:</strong>
+                <span class="meta-value">{{ order.get_payment_gateway_display|default:"درگاه بانک ملت" }}</span>
+            </div>
 
-        <a href="{% url 'cart:order_list' %}"
-           class="btn btn-outline-secondary w-100 mt-3">
-            بازگشت به سفارش‌ها
-        </a>
+            <div class="meta-line mb-3">
+                <strong class="fw-bold">مبلغ قابل پرداخت:</strong>
+                <span class="meta-value">{{ order.total_amount }} تومان</span>
+            </div>
+
+            <hr class="my-3">
+
+            {% if order.status == "pending" %}
+                <p class="text-center fw-bold mb-3">
+                    نتیجه پرداخت آزمایشی را انتخاب کنید:
+                </p>
+
+                <div class="d-grid gap-3">
+                    <form method="post" action="{% url 'cart:payment_result' order.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="result" value="success">
+                        <button type="submit" class="btn-pay-success w-100">
+                            پرداخت موفق
+                        </button>
+                    </form>
+
+                    <form method="post" action="{% url 'cart:payment_result' order.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="result" value="canceled">
+                        <button type="submit" class="btn-pay-danger w-100">
+                            لغو پرداخت
+                        </button>
+                    </form>
+
+                    <a href="{% url 'cart:order_list' %}" class="btn-back-orders w-100">
+                        بازگشت به سفارش‌ها
+                    </a>
+                </div>
+            {% else %}
+                <div class="alert notice-box text-center mb-3">
+                    وضعیت این سفارش قبلاً نهایی شده است ({{ order.get_status_display }}).
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a href="{% url 'cart:order_detail' order.id %}" class="btn btn-brown py-2">
+                        مشاهده جزئیات سفارش
+                    </a>
+                    <a href="{% url 'cart:order_list' %}" class="btn-back-orders w-100">
+                        بازگشت به سفارش‌ها
+                    </a>
+                </div>
+            {% endif %}
+        {% endif %}
 
     </div>
-
 </div>
-
 {% endblock %}
