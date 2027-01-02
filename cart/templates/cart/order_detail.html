@@ -73,6 +73,11 @@
             {{ jalali_created_at|default:order.created_at_jalali }}
         </p>
 
+        <p>
+            <strong>کد پیگیری:</strong>
+            {{ order.tracking_code|default:"-" }}
+        </p>
+
         <div class="table-responsive">
 
             <table class="table table-bordered text-center align-middle">
@@ -123,7 +128,7 @@
                 بازگشت به سفارش‌ها
             </a>
 
-            <a href="{% url 'dashboard:book_sample' %}"
+            <a href="{% url 'cart:mock_payment' order.id %}"
                class="btn btn-outline-brown px-4 py-2">
                 ادامه خرید
             </a>

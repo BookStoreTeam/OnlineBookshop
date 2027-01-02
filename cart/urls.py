@@ -14,6 +14,7 @@ urlpatterns = [
     path("orders/", views.order_list, name="order_list"),
     path("orders/<int:order_id>/", views.order_detail, name="order_detail"),
     path("orders/<int:order_id>/invoice/", views.order_invoice, name="order_invoice"),
+    path("orders/track/<str:tracking_code>/", views.order_tracking, name="order_tracking"),
 
     # مسیر پرداخت آزمایشی
     path(

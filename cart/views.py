@@ -223,6 +223,7 @@ def mock_payment(request, order_id):
     return render(request, "cart/mock_payment.html", {"order": order, "step": step})
 
 
+# --- PB19: تأیید یا لغو سفارش بر اساس نتیجه پرداخت ---
 @login_required
 def payment_result(request, order_id):
     if _is_staff_user(request.user):
@@ -239,11 +240,14 @@ def payment_result(request, order_id):
         if result == "success":
             order.status = "confirmed"
             order.save(update_fields=["status"])
-            messages.success(request, "پرداخت با موفقیت انجام شد.")
+            messages.success(
+                request,
+                f"پرداخت با موفقیت انجام شد. کد پیگیری: {order.tracking_code}"
+            )
         elif result in ("cancel", "canceled", "failed"):
             order.status = "canceled"
             order.save(update_fields=["status"])
-            messages.warning(request, "پرداخت لغو شد.")
+            messages.warning(request, "پرداخت لغو شد و سفارش لغو گردید.")
         else:
             messages.error(request, "نتیجه پرداخت نامعتبر است.")
         return redirect("cart:order_detail", order_id=order.id)
@@ -251,14 +255,18 @@ def payment_result(request, order_id):
     return render(request, "cart/payment_gateway.html", {"order": order})
 
 
-# --- PB18: فهرست و جزئیات سفارش ---
+# --- PB20: تاریخچه و پیگیری سفارش ---
 @login_required
 def order_list(request):
     if _is_staff_user(request.user):
         return redirect("dashboard:dashboard_home")
 
     orders = Order.objects.filter(user=request.user).order_by("-created_at")
-    return render(request, "cart/order_list.html", {"orders": orders})
+    query = request.GET.get("q", "").strip()
+    if query:
+        orders = orders.filter(tracking_code__icontains=query) | orders.filter(id__icontains=query)
+
+    return render(request, "cart/order_list.html", {"orders": orders, "query": query})
 
 
 @login_required
@@ -271,6 +279,22 @@ def order_detail(request, order_id):
         pk=order_id,
         user=request.user,
     )
+    return render(
+        request,
+        "cart/order_detail.html",
+        {
+            "order": order,
+            "jalali_created_at": _format_jalali_datetime(order.created_at),
+        },
+    )
+
+
+@login_required
+def order_tracking(request, tracking_code):
+    if _is_staff_user(request.user):
+        return redirect("dashboard:dashboard_home")
+
+    order = get_object_or_404(Order, tracking_code=tracking_code, user=request.user)
     return render(
         request,
         "cart/order_detail.html",
@@ -376,7 +400,8 @@ def order_invoice(request, order_id):
     _draw_fa_line(pdf, f"خریدار: {buyer}", right_x - 16, y - 24, size=10.5, align="right")
     _draw_fa_line(pdf, f"وضعیت سفارش: {status_text}", margin_x + 16, y - 24, size=10.5, align="left")
     _draw_fa_line(pdf, f"درگاه پرداخت: {gateway}", right_x - 16, y - 50, size=10.5, align="right")
-    _draw_fa_line(pdf, f"کد پیگیری سفارش: {order.id}", margin_x + 16, y - 50, size=10.5, align="left")
+    _draw_fa_line(pdf, f"کد پیگیری سفارش: {order.tracking_code or order.id}", margin_x + 16, y - 50, size=10.5,
+                  align="left")
     _draw_fa_line(
         pdf,
         f"تاریخ ثبت: {_format_jalali_datetime(order.created_at)}",
@@ -434,7 +459,6 @@ def order_invoice(request, order_id):
 
         y -= row_h
 
-    # باکس جمع کل (چیدمان جمع‌وجور و متعادل)
     y -= 18
     total_box_h = 40
     total_box_w = 270
@@ -448,7 +472,6 @@ def order_invoice(request, order_id):
     _draw_fa_line(pdf, "مبلغ قابل پرداخت:", total_box_x + total_box_w - 16, y - 26, size=11.5, align="right")
     _draw_fa_line(pdf, f"{_fmt_money(order.total_amount)} تومان", total_box_x + 16, y - 26, size=12, align="left")
 
-    # پاورقی واضح و خوانا
     pdf.setFillColorRGB(0.35, 0.32, 0.29)
     _draw_fa_line(pdf, "این فاکتور به‌صورت الکترونیکی صادر شده است.", width / 2, 58, size=9.5, align="center")
 

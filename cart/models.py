@@ -2,6 +2,8 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from dashboard.models import Book
+import random
+import string
 
 
 def _gregorian_to_jalali(gy, gm, gd):
@@ -105,6 +107,13 @@ class Order(models.Model):
         default="pending",
     )
     total_amount = models.PositiveIntegerField(default=0)
+    tracking_code = models.CharField(
+        max_length=20,
+        unique=True,
+        blank=True,
+        null=True,
+        verbose_name="کد پیگیری",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -115,6 +124,12 @@ class Order(models.Model):
         dt = timezone.localtime(self.created_at)
         jy, jm, jd = _gregorian_to_jalali(dt.year, dt.month, dt.day)
         return f"{jy:04d}/{jm:02d}/{jd:02d} - {dt:%H:%M}"
+
+    def save(self, *args, **kwargs):
+        if not self.tracking_code:
+            code = "".join(random.choices(string.digits, k=8))
+            self.tracking_code = f"TRK-{code}"
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"Order #{self.id} - {self.user}"
